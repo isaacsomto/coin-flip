@@ -1,0 +1,63 @@
+/* Heads or tails — the screen is the table: one half per side, the coin on the line between them, one button.
+   Near-black and charcoal with a fine grain; the coin is the only bright thing. No shadows. */
+:root {
+  --heads: #09090a; --tails: #1b1b1e; --ink: #f2f2f2;
+  --serif: "Literata", Georgia, serif; --sans: "Geist", system-ui, sans-serif;
+  --ease-out: cubic-bezier(.23, 1, .32, 1); --ease-in-out: cubic-bezier(.77, 0, .175, 1);
+  --cx: 50vw; --cy: 47vh; --r: 150px;   /* the coin's centre and radius: set by coin.js */
+  /* the grain: white specks of uneven strength on a tile that repeats without a seam. The last number is how strong */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.71' numOctaves='4' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 2.6 0 0 0 -1.15'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)' opacity='.17'/%3E%3C/svg%3E");
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { color-scheme: dark; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--heads); }
+body { font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: antialiased; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.table { position: fixed; inset: 0; overflow: hidden; user-select: none; -webkit-user-select: none; }
+
+/* ── the two sides ── */
+.side { position: absolute; top: 0; bottom: 0; width: 50%; z-index: 1; }
+.side--heads { left: 0; background: var(--grain) 0 0 / 128px var(--heads); }
+.side--tails { right: 0; background: var(--grain) 0 0 / 128px var(--tails); }
+
+/* the words dim while the coin is up; the one it lands on lights, the other stays faint so the screen keeps its balance */
+.word { position: absolute; z-index: 3; top: var(--cy); width: calc(50vw - var(--r)); text-align: center; pointer-events: none; transform: translateY(-50%); font: 500 clamp(30px, 4vw, 76px)/1 var(--serif); letter-spacing: -.04em; transition: opacity .7s var(--ease-out); }
+.word--heads { left: 0; } .word--tails { right: 0; }
+.table[data-phase="air"] .word { opacity: .3; }
+.table[data-phase="told"] .word:not(.is-up) { opacity: .16; }
+
+/* ── ripples: a lit crest with a dark trough either side, spreading from under the coin (moved by game.js) ── */
+.ripples { position: absolute; z-index: 2; left: var(--cx); top: var(--cy); pointer-events: none; }
+.ripples i { position: absolute; width: calc(var(--r) * 5); height: calc(var(--r) * 5); left: calc(var(--r) * -2.5); top: calc(var(--r) * -2.5); border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle closest-side, transparent 74%, rgb(0 0 0 / .55) 84%, rgb(255 255 255 / .1) 90%, rgb(255 255 255 / .42) 93%, rgb(255 255 255 / .06) 95.5%, rgb(0 0 0 / .35) 97.5%, transparent 100%); }
+
+/* ── the winning side takes the table, out from under the coin ── */
+.flood { position: absolute; inset: 0; z-index: 2; pointer-events: none; clip-path: circle(0px at var(--cx) var(--cy)); transition: clip-path .5s var(--ease-in-out); }
+.flood.is-on { clip-path: circle(150vmax at var(--cx) var(--cy)); transition: clip-path 1s cubic-bezier(.3, .1, .2, 1); }
+.flood[data-side="heads"] { background: var(--grain) 0 0 / 128px var(--heads); } .flood[data-side="tails"] { background: var(--grain) 0 0 / 128px var(--tails); }
+
+/* ── the coin ── */
+.coin { position: absolute; z-index: 4; pointer-events: none; }   /* sized and placed by coin.js */
+.spot, .touch { position: absolute; left: var(--cx); top: var(--cy); width: calc(var(--r) * 2); height: calc(var(--r) * 2); margin: calc(var(--r) * -1) 0 0 calc(var(--r) * -1); border-radius: 50%; }
+.spot { z-index: 3; border: 1px solid rgb(255 255 255 / .28); pointer-events: none; transform: scale(.985); }   /* where it left from, seen while it's in the air */
+
+.touch { z-index: 4; padding: 0; border: 0; outline: 0; background: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }   /* the coin can be flipped by touching it; Flip does the same from the keyboard */
+.table[data-phase="air"] .touch { cursor: default; }
+
+/* ── the button ── */
+.go { position: absolute; z-index: 5; left: 50%; bottom: max(40px, env(safe-area-inset-bottom)); height: 60px; min-width: 168px; padding: 0 32px; border: 0; border-radius: 18px; background: var(--ink); color: #0b0b0d; font: 500 17px/1 var(--sans); cursor: pointer; transform: translateX(-50%); transition: transform .16s var(--ease-out), opacity .3s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.go:active { transform: translateX(-50%) scale(.97); }
+.go:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.table[data-phase="air"] .go { opacity: 0; cursor: default; }
+
+/* ── upright screens: heads above, tails below ── */
+@media (max-aspect-ratio: 1/1) {
+  .side { width: 100%; bottom: auto; right: auto; left: 0; }
+  .side--heads { height: var(--cy); } .side--tails { top: var(--cy); height: calc(100% - var(--cy)); }
+  .word { width: 100%; font-size: clamp(32px, 10vw, 66px); }
+  .word--heads { top: calc((var(--cy) - var(--r)) / 2 + 12px); }
+  .word--tails { top: calc(var(--cy) + var(--r) + (100% - var(--cy) - var(--r) - 100px) / 2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flood, .flood.is-on { clip-path: none; opacity: 0; transition: opacity .25s; } .flood.is-on { opacity: 1; }
+}

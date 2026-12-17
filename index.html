@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Heads or tails — Isaac Somto</title>
+  <meta name="description" content="Can’t decide? Flip a coin." />
+  <meta name="theme-color" content="#09090a" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400..700&family=Geist:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="coin-flip.css" />
+</head>
+<body>
+  <main class="table" data-phase="rest">
+    <h1 class="sr-only">Heads or tails</h1>
+
+    <div class="side side--heads" aria-hidden="true"></div>
+    <div class="side side--tails" aria-hidden="true"></div>
+    <div class="flood" aria-hidden="true"></div>
+    <div class="ripples" aria-hidden="true"><i></i><i></i><i></i></div>
+    <span class="word word--heads" data-side="heads">Heads</span>
+    <span class="word word--tails" data-side="tails">Tails</span>
+
+    <span class="spot" aria-hidden="true"></span>
+    <canvas class="coin" aria-hidden="true"></canvas>
+    <button class="touch" type="button" tabindex="-1" aria-hidden="true"></button>
+
+    <button class="go" type="button">Flip</button>
+
+    <p class="sr-only" role="status" aria-live="polite"></p>
+  </main>
+  <script src="coin.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

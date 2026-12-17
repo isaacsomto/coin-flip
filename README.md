@@ -21,3 +21,7 @@ then go to http://localhost:8000.
 - Coin: photographs of the Morgan silver dollar by the United States Mint, public domain, via Wikimedia Commons.
 - Flick sounds: cut from "coin,flip,toss,ring,metal,flick,catch" by sorce on Freesound (CC0), https://freesound.org/s/425130/
 - Landing sounds: "Silver Quarter 4" and "Silver Quarter 2" by D.S.G. on Freesound (CC0), https://freesound.org/s/423342/ and https://freesound.org/s/423340/
+
+## Licence
+
+The code is MIT licensed: see [LICENSE](LICENSE). The coin photographs and sounds keep their own terms, listed in Credits above (public domain and CC0).

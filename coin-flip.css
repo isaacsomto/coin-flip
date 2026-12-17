@@ -7,6 +7,7 @@
   --cx: 50vw; --cy: 47vh; --r: 150px;   /* the coin's centre and radius: set by coin.js */
   /* the grain: white specks of uneven strength on a tile that repeats without a seam. The last number is how strong */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.71' numOctaves='4' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 2.6 0 0 0 -1.15'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)' opacity='.17'/%3E%3C/svg%3E");
+  --grain-soft: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.71' numOctaves='4' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 2.6 0 0 0 -1.15'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)' opacity='.1'/%3E%3C/svg%3E");   /* phones: the same grain, lighter */
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { color-scheme: dark; }
@@ -49,6 +50,17 @@ body { font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: anti
 .go:active { transform: translateX(-50%) scale(.97); }
 .go:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 .table[data-phase="air"] .go { opacity: 0; cursor: default; }
+
+/* ── the speaker ── */
+.sound { position: absolute; z-index: 5; top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); width: 44px; height: 44px; padding: 11px; border: 0; border-radius: 50%; background: none; color: var(--ink); opacity: .55; cursor: pointer; transition: opacity .2s, transform .16s var(--ease-out); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.sound:active { transform: scale(.9); }
+.sound:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (hover: hover) { .sound:hover { opacity: .9; } }
+.sound svg { display: block; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.sound .cone { fill: currentColor; }
+.sound[aria-pressed="true"] .cross, .sound[aria-pressed="false"] .waves { display: none; }
+
+@media (max-width: 760px), (pointer: coarse) { :root { --grain: var(--grain-soft); } }
 
 /* ── upright screens: heads above, tails below ── */
 @media (max-aspect-ratio: 1/1) {

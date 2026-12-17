@@ -10,10 +10,12 @@
   // land-1, 2: a silver quarter landing on a desk, D.S.G.'s "Silver Quarter" 4 and 2 (423342, 423340)
   let ac = null, out = null, sound = true; try { sound = localStorage.getItem("sound") !== "off"; } catch {}
   const clips = { flick: [], land: [] }, last = {};
-  if (sound && window.OfflineAudioContext) for (const [kind, n] of [["flick", 4], ["land", 2]]) for (let i = 1; i <= n; i++)
+  if (window.OfflineAudioContext) for (const [kind, n] of [["flick", 4], ["land", 2]]) for (let i = 1; i <= n; i++)
     fetch(`sound/${kind}-${i}.wav`).then((r) => r.arrayBuffer()).then((b) => new OfflineAudioContext(1, 1, 44100).decodeAudioData(b)).then((b) => clips[kind].push(b)).catch(() => {});
   function wakeAudio() {
-    if (!sound) return; const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+    if (!sound) return;
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch {}   // iPhones: play even with the silent switch on, like a video would
+    const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
     if (!ac) { ac = new A(); out = ac.createGain(); out.gain.value = .6; out.connect(ac.destination); }
     if (ac.state === "suspended") ac.resume();
   }
@@ -65,6 +67,12 @@
   touch.addEventListener("pointerenter", (e) => { if (e.pointerType !== "mouse" || flying) return; wakeAudio(); brush(e, .22); });
   touch.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse" && !flying && Math.hypot(e.clientX - hx, e.clientY - hy) > touch.offsetWidth * .38) brush(e, .1); });
   for (const e of ["pointerdown", "keydown"]) addEventListener(e, wakeAudio, { once: true, capture: true });
-  addEventListener("keydown", (e) => { if (e.key === " " && !e.repeat && e.target !== go) { e.preventDefault(); flip(); } });
+  // the speaker in the corner: sound on or off, remembered. Turning it on plays a soft touch of the coin, so you know it works
+  const speaker = $(".sound"), showSound = () => speaker.setAttribute("aria-pressed", String(sound)); showSound();
+  speaker.onclick = () => {
+    sound = !sound; try { localStorage.setItem("sound", sound ? "on" : "off"); } catch {} showSound();
+    if (sound) { wakeAudio(); play("flick", .3, { rate: DEEP, from: .012, ease: .012 }); }
+  };
+  addEventListener("keydown", (e) => { if (e.key === " " && !e.repeat && !(e.target instanceof HTMLButtonElement)) { e.preventDefault(); flip(); } });
   Coin.ready.then(() => { flying = false; });
 })();

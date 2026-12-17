@@ -45,13 +45,13 @@
   }
   let flying = true;                            // nothing to flip until the coin has loaded
   function flip() {
-    if (flying) return; flying = true; wakeAudio(); hideHint(); table.dataset.phase = "air"; status.textContent = "";
+    if (flying) return; flying = true; wakeAudio(); hideHint(); seenHint(); table.dataset.phase = "air"; status.textContent = "";
     flood.classList.remove("is-on"); ripple(1, .75, 1.2);
     const side = crypto.getRandomValues(new Uint8Array(1))[0] & 1 ? "heads" : "tails";
     Coin.toss(side, { onFlick: flick, onTurn: turn, onHit: land, onLand: () => tell(side) });
   }
   function tell(side) {
-    flying = false; table.dataset.phase = "told"; if (mouse.in || phone) hint.classList.add("is-on");   // the hint comes back if the cursor is still on the coin ripple(3, 1, 1.7); flood.dataset.side = side;
+    flying = false; table.dataset.phase = "told"; ripple(3, 1, 1.7); flood.dataset.side = side;
     words.forEach((x) => x.classList.toggle("is-up", x.dataset.side === side));
     flood.classList.add("is-on"); status.textContent = side === "heads" ? "Heads" : "Tails";
   }
@@ -68,8 +68,10 @@
   touch.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse" && !flying && Math.hypot(e.clientX - lastX, e.clientY - lastY) > touch.offsetWidth * .38) brush(e, .1); });
   for (const e of ["pointerdown", "keydown"]) addEventListener(e, wakeAudio, { once: true, capture: true });
   // the hint: "Click to flip" pops up by the cursor on the coin, trailing it and leaning as it moves.
-  // Phones can't hover, so there "Tap to flip" waits under the coin, bobbing, whenever the coin is down
-  const hint = $(".hint"), mouse = { x: 0, y: 0, in: false }; let hintX = 0, hintY = 0, lean = 0, hintRaf = 0;
+  // Phones can't hover, so there "Tap to flip" waits under the coin, bobbing. Either way, only until the first flip, ever
+  const hint = $(".hint"), mouse = { x: 0, y: 0, in: false }; let hintX = 0, hintY = 0, lean = 0, hintRaf = 0, hinted = false;
+  try { hinted = localStorage.getItem("coin-hinted") === "1"; } catch {}
+  function seenHint() { if (hinted) return; hinted = true; try { localStorage.setItem("coin-hinted", "1"); } catch {} }
   const phone = matchMedia("(hover: none)").matches; if (!phone) hint.querySelector("b").textContent = "Click to flip";
   function follow() {
     hintRaf = 0; const tx = mouse.x + 16, ty = mouse.y + 18, k = reduce ? 1 : .22, vx = (tx - hintX) * k;
@@ -79,12 +81,12 @@
   }
   touch.addEventListener("pointerenter", (e) => {
     if (e.pointerType !== "mouse") return; mouse.x = hintX = e.clientX; mouse.y = hintY = e.clientY; mouse.in = true;
-    if (!flying) hint.classList.add("is-on"); if (!hintRaf) follow();
+    if (!flying && !hinted) hint.classList.add("is-on"); if (!hintRaf) follow();
   });
   touch.addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse") return; mouse.x = e.clientX; mouse.y = e.clientY; if (!hintRaf) follow(); });
   touch.addEventListener("pointerleave", () => { mouse.in = false; hint.classList.remove("is-on"); });
   const hideHint = () => hint.classList.remove("is-on");
-  if (phone) Coin.ready.then(() => { hint.classList.add("is-pinned"); hint.offsetWidth; hint.classList.add("is-on"); });
+  if (phone && !hinted) Coin.ready.then(() => { hint.classList.add("is-pinned"); hint.offsetWidth; hint.classList.add("is-on"); });
 
   // the speaker in the corner: sound on or off, remembered. Turning it on plays a soft touch of the coin, so you know it works
   const speaker = $(".sound"), showSound = () => speaker.setAttribute("aria-pressed", String(sound)); showSound();

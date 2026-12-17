@@ -51,6 +51,18 @@ body { font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: anti
 .go:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 .table[data-phase="air"] .go { opacity: 0; cursor: default; }
 
+/* ── the hint: "Flip me", by the cursor on the coin (moved by game.js), or under the coin on phones ── */
+.hint { position: absolute; z-index: 6; left: 0; top: 0; pointer-events: none; }
+.hint span { display: block; padding: 7px 11px 8px; border-radius: 99px; background: var(--ink); color: #0b0b0d; font: 500 13px/1 var(--sans); letter-spacing: -.01em; white-space: nowrap;
+  opacity: 0; transform: scale(.4) rotate(-10deg); transform-origin: 0 0; transition: opacity .12s, transform .16s var(--ease-out); }
+.hint.is-on span { opacity: 1; transform: none; transition: opacity .15s, transform .5s cubic-bezier(.34, 1.56, .64, 1); }   /* pops in with a little overshoot */
+.table[data-phase="air"] .hint span { opacity: 0; }
+.hint.is-pinned { transform: translate(var(--cx), calc(var(--cy) + var(--r) + 16px)) !important; }
+.hint.is-pinned span { transform-origin: 50% 0; translate: -50% 0; }
+.hint.is-pinned.is-on span { animation: bob 2.4s 1s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .hint.is-pinned.is-on span { animation: none; } }
+
 /* ── the speaker ── */
 .sound { position: absolute; z-index: 5; top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); width: 44px; height: 44px; padding: 11px; border: 0; border-radius: 50%; background: none; color: var(--ink); opacity: .55; cursor: pointer; transition: opacity .2s, transform .16s var(--ease-out); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .sound:active { transform: scale(.9); }
